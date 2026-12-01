@@ -4,7 +4,7 @@
 # ============================================================================
 
 declare -A PSCFG
-PSCFG[version]="3.0.1"
+PSCFG[version]="3.1.0"
 
 PSCFG[venv.color]="3;33"
 PSCFG[host.color]="1;32"
