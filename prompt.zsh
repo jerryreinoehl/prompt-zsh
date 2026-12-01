@@ -279,3 +279,16 @@ __prompt_get_component() {
     [[ -n "$PSCFG[$check]" ]] && REPLY="$check" && return
   done
 }
+
+# Sets or shows prompt configuration.
+# $1 - configuration variable (ex. "host.color")
+# $2 - value to set variable to (*optional) (ex. "1;32")
+# Note: if $2 is not set then the configuration variable is displayed.
+pscfg() {
+  local var="$1"
+  local val="$2"
+
+  [[ -n "$val" ]] \
+    && PSCFG[$var]="$val" \
+    || echo "$PSCFG[$var]"
+}
