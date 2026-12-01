@@ -282,7 +282,7 @@ __prompt_get_component() {
 
 # Loads prompt configuration from a file.
 # Each line of the configuration file must contain a key and value separated
-# by a space.
+# by a space. Lines beginning with "#" are comments.
 #
 # e.g
 #   mode short
@@ -291,13 +291,16 @@ __prompt_get_component() {
 # $1 - file to load
 __prompt_pscfg_load() {
   local file="$1"
+  local line var val
 
   if [[ ! -r "$file" ]]; then
     echo >&2 "unable to read $file"
     return
   fi
 
-  <"$file" while read var val; do
+  <"$file" while read line; do
+    [[ "${line:0:1}" == "#" ]] && continue
+    read var val <<<"$line"
     [[ -n "$var" && -n "$val" ]] && PSCFG[$var]="$val"
   done
 }
