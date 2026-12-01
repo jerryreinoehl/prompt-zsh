@@ -280,6 +280,28 @@ __prompt_get_component() {
   done
 }
 
+# Loads prompt configuration from a file.
+# Each line of the configuration file must contain a key and value separated
+# by a space.
+#
+# e.g
+#   mode short
+#   host.color 1;32
+#
+# $1 - file to load
+__prompt_pscfg_load() {
+  local file="$1"
+
+  if [[ ! -r "$file" ]]; then
+    echo >&2 "unable to read $file"
+    return
+  fi
+
+  <"$file" while read var val; do
+    [[ -n "$var" && -n "$val" ]] && PSCFG[$var]="$val"
+  done
+}
+
 # Sets or shows prompt configuration.
 # $1 - configuration variable (ex. "host.color")
 # $2 - value to set variable to (*optional) (ex. "1;32")
@@ -287,6 +309,11 @@ __prompt_get_component() {
 pscfg() {
   local var="$1"
   local val="$2"
+
+  if [[ "$var" == "load" ]]; then
+    __prompt_pscfg_load "$val"
+    return
+  fi
 
   [[ -n "$val" ]] \
     && PSCFG[$var]="$val" \
