@@ -23,6 +23,8 @@ PSCFG[minimal.prompt.error.color]="1;31"
 PSCFG[minimal.prompt.error.ro.color]=" "
 PSCFG[minimal.prompt.ro.color]="+2"
 
+PSCFG[short.host.fmt]=${"$(cat /etc/hostname)":0:1}
+
 PSCFG[venv.fmt]="(%s)"
 PSCFG[prompt.fmt]=">"
 PSCFG[error.fmt]="[%s]"
@@ -78,7 +80,7 @@ __prompt() {
 
 # Sets `PS1`.
 __prompt_ps1() {
-  local venv prmpt cwd_color REPLY
+  local venv prmpt cwd_color host REPLY
 
   [[ -n "$PSCFG[venv.fmt]" ]] && __prompt_venv && venv="$REPLY"
   __prompt_prompt; prmpt="$REPLY"
@@ -88,9 +90,14 @@ __prompt_ps1() {
     || cwd_color="$PSCFG[cwd.ro.color]"
 
   PS1=""
-  if [[ "$PSCFG[mode]" != "minimal" ]]; then
+  if [[ "$PSCFG[mode]" == "" ]]; then
     [[ -n "$venv" ]] && PS1+="$venv "
     PS1+=$'%{\e['$PSCFG[host.color]$'m%}%n@%m%{\e[0m%}'
+    PS1+=$' %{\e['$cwd_color$'m%}%1~%{\e[0m%}'
+  elif [[ "$PSCFG[mode]" == "short" ]]; then
+    __prompt_get_component "host" "fmt"; host="$PSCFG[$REPLY]"
+    [[ -n "$venv" ]] && PS1+="$venv "
+    PS1+=$'%{\e['$PSCFG[host.color]'m%}'$host$'%{\e[0m%}'
     PS1+=$' %{\e['$cwd_color$'m%}%1~%{\e[0m%}'
   fi
   PS1+=" $prmpt "
@@ -210,7 +217,11 @@ __prompt_preexec() {
 
 # Switch to next mode and redraw prompt.
 __prompt_next_mode() {
-  [[ "$PSCFG[mode]" == "" ]] && PSCFG[mode]="minimal" || PSCFG[mode]=""
+  case "$PSCFG[mode]" in
+    short) PSCFG[mode]="minimal";;
+    minimal) PSCFG[mode]="";;
+    *) PSCFG[mode]="short";;
+  esac
 
   zle prompt-ps1
   zle reset-prompt
