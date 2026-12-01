@@ -319,3 +319,5 @@ pscfg() {
     && PSCFG[$var]="$val" \
     || echo "$PSCFG[$var]"
 }
+
+[[ -r "$XDG_CONFIG_HOME/pscfg" ]] && pscfg load "$XDG_CONFIG_HOME/pscfg"
