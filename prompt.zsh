@@ -312,9 +312,18 @@ __prompt_pscfg_load() {
 pscfg() {
   local var="$1"
   local val="$2"
+  local fmt
 
   if [[ "$var" == "load" ]]; then
     __prompt_pscfg_load "$val"
+    return
+  fi
+
+  if [[ -z "$var" && -z "$val" ]]; then
+    [[ -t 1 ]] && fmt="\e[35m%s\e[0m = \e[32m%s\e[0m\n" || fmt="%s = %s\n"
+    for var in "${(@ki)PSCFG}"; do
+      printf "$fmt" "$var" "${(qqq)PSCFG[$var]}"
+    done
     return
   fi
 
